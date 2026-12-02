@@ -1,0 +1,761 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Тапай Пепе</title>
+<style>
+:root{color-scheme:dark;--fg:#fff;--dim:#9aa3a0;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.055);--t:#7ed957}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#000;color:var(--fg);overflow:hidden;display:flex;flex-direction:column;position:relative;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#bg{position:fixed;inset:0;z-index:0;background:radial-gradient(90% 60% at 50% 38%,color-mix(in srgb,var(--t) 30%,#000),#000 78%)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#fx2{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+#hud,#stage,#panel,#tabs{position:relative;z-index:1}
+#hud{padding:16px 20px 4px;text-align:center;pointer-events:none}
+#mute{position:absolute;right:14px;top:14px;pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:#fff;font-size:18px;cursor:pointer;padding:0}
+#count{display:inline-block;font-size:clamp(54px,17vw,104px);font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:linear-gradient(#fff,color-mix(in srgb,var(--t) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--t) 55%,transparent))}
+#count.bump{animation:bump .14s ease-out}
+@keyframes bump{50%{transform:scale(1.08)}}
+#sub{margin-top:6px;font-size:15px}
+#bar{width:min(300px,70vw);height:8px;margin:10px auto 0;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+#barf{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--t),#fff);border-radius:99px;transition:width .15s}
+#next{margin-top:5px;font-size:13px;color:var(--dim)}
+#combo{height:20px;margin-top:2px;font-size:15px;font-weight:800;color:var(--t);letter-spacing:.08em}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+#stage.shake{animation:shake .25s}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
+#fwrap{position:relative;width:min(60vw,36vh);aspect-ratio:1}
+#fwrap.hit{animation:squash .24s ease-out}
+@keyframes squash{35%{transform:scale(1.15,.85)}70%{transform:scale(.95,1.07)}}
+#aura{position:absolute;inset:-38%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--t) 55%,transparent),transparent 66%);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
+#bigfrog{position:absolute;inset:0;animation:breathe 3.2s ease-in-out infinite;filter:drop-shadow(0 14px 16px rgba(0,0,0,.6))}
+@keyframes breathe{50%{transform:translateY(-6px) scale(1.02)}}
+#bigfrog svg{width:100%;height:100%;display:block;overflow:visible}
+#bigfrog.rainbow svg{animation:hue 3s linear infinite}
+#tname{font-size:19px;font-weight:700;color:var(--t);text-shadow:0 0 14px color-mix(in srgb,var(--t) 60%,transparent)}
+#hint{color:var(--dim);font-size:16px;transition:opacity .4s}
+#panel{flex:1;overflow-y:auto;padding:0 16px 16px;display:none;-webkit-overflow-scrolling:touch}
+#panel.on{display:block}
+#tabs{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#tabs button{flex:1;min-width:0;font:inherit;font-size:10.5px;color:var(--dim);background:none;border:1px solid transparent;border-radius:16px;padding:7px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#tabs button b{font-size:19px;font-weight:400;line-height:1}
+#tabs button.on{color:#fff;background:var(--glass);border-color:var(--line)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+h3{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:12px;padding:10px;margin:8px 0;background:var(--glass);border:1px solid var(--line);border-radius:18px}
+.row.lock{opacity:.55}
+.row .ic{width:50px;height:50px;flex:none}
+.grow{flex:1;min-width:0}
+.dim{color:var(--dim);font-size:13px}
+.btn{font:inherit;font-size:14px;font-weight:600;color:#000;background:linear-gradient(#fff,#d6d6d6);border:1px solid #fff;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:none;color:#fff;border-color:rgba(255,255,255,.3)}
+.btn:disabled{opacity:.3;cursor:default}
+.empty{padding:50px 0;text-align:center;color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.stat b{font-size:18px}.stat span{font-size:11px;color:var(--dim)}
+/* плитки предметов */
+.tile{width:100%;height:100%;position:relative;border-radius:24%;overflow:hidden;border:2px solid color-mix(in srgb,var(--c) 70%,transparent);background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--c) 45%,#111),color-mix(in srgb,var(--c) 12%,#050505) 82%);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent),inset 0 0 14px color-mix(in srgb,var(--c) 28%,transparent)}
+.tile svg{width:100%;height:100%;display:block;position:relative}
+.tile .fr{height:100%;padding:12%}
+.tile.hi::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-130%);animation:shine 3.5s infinite}
+@keyframes shine{50%,100%{transform:translateX(130%)}}
+.picks{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+.pick{width:68px;font:inherit;font-size:11px;color:var(--fg);background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pick .ic{width:44px;height:44px}
+.pick.sel{box-shadow:0 0 0 2px #fff;background:rgba(255,255,255,.14)}
+.plist{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:16px;padding:8px;-webkit-overflow-scrolling:touch}
+.seg{display:flex;gap:6px;margin:12px 0 8px}
+.seg button{flex:1;font:inherit;font-size:14px;color:var(--dim);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:9px 0;cursor:pointer}
+.seg button.on{color:#000;background:#fff;border-color:#fff}
+.trade{display:flex;align-items:center;gap:4px;flex:none}
+.tcol{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px}
+.tcol .ic{width:40px;height:40px}
+.inp{font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:8px 10px;width:130px;max-width:48vw}
+.inp option{color:#000}
+.chance{text-align:center;font-size:22px;font-weight:800}
+.fres{min-height:28px;text-align:center;font-size:17px;margin:6px 0 10px}
+/* летящие лягушки и числа */
+.frog{position:fixed;z-index:3;width:78px;height:78px;margin:-39px 0 0 -39px;pointer-events:none;animation:pop .85s ease-out forwards}
+.frog svg{width:100%;height:100%;display:block;overflow:visible}
+.frog.rainbow svg{animation:hue 1s linear infinite;filter:drop-shadow(0 0 10px #fff)}
+@keyframes pop{0%{transform:scale(0) rotate(var(--r));opacity:1}25%{transform:scale(1.2) rotate(var(--r))}45%{transform:scale(1) rotate(var(--r));opacity:1}100%{transform:translateY(-44px) scale(.9) rotate(var(--r));opacity:0}}
+@keyframes hue{to{filter:hue-rotate(360deg) drop-shadow(0 0 10px #fff)}}
+.fl{position:fixed;z-index:4;pointer-events:none;font-weight:800;font-size:22px;text-shadow:0 2px 8px #000;transform:translate(-50%,-50%);animation:fl .9s ease-out forwards}
+.fl.crit{font-size:34px;color:#ffd24a}
+@keyframes fl{to{transform:translate(-50%,-150px) scale(1.1);opacity:0}}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%) translateY(20px);background:#fff;color:#000;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#drop{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;z-index:6;padding:20px}
+#drop.on{display:flex}
+#drop .big{width:150px;height:150px;animation:popin .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popin{from{transform:scale(0) rotate(-20deg)}}
+#drop b{font-size:24px}
+#drop .acts{display:flex;gap:10px;margin-top:10px}
+.roll{position:relative;width:min(380px,92vw);height:116px;overflow:hidden;border:1px solid rgba(255,255,255,.4);border-radius:16px;margin:10px 0;background:rgba(255,255,255,.04);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.strip{display:flex;height:100%;transition:transform 5s cubic-bezier(.1,.6,.12,1)}
+.cell{flex:none;width:88px;padding:8px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cell .ic{width:58px;height:58px}.cell small{font-size:10px;color:var(--dim);text-align:center;line-height:1.1}
+.mark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 10px #fff}
+.dres{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:240px}
+.loot{width:min(420px,100%);max-height:60vh;overflow-y:auto;text-align:left;margin:8px 0}
+@media (prefers-reduced-motion:reduce){.frog{animation-duration:.5s}.frog.rainbow svg,#bigfrog,#aura,#bigfrog.rainbow svg{animation:none}.tile.hi::after{animation:none}}
+</style>
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+<div id="hud">
+  <button id="mute" data-act="mute" aria-label="Звук">🔊</button>
+  <div id="count">0</div>
+  <div id="sub"></div>
+  <div id="bar"><i id="barf"></i></div>
+  <div id="next"></div>
+  <div id="combo"></div>
+</div>
+<div id="stage">
+  <div id="fwrap"><div id="aura"></div><div id="bigfrog"></div></div>
+  <div id="tname"></div>
+  <span id="hint">Тапай по экрану</span>
+</div>
+<div id="panel"></div>
+<nav id="tabs">
+  <button data-tab="tap" class="on"><b>🐸</b><span>Тап</span></button>
+  <button data-tab="inv"><b>🎒</b><span>Инвентарь</span></button>
+  <button data-tab="shop"><b>🛒</b><span>Магазин</span></button>
+  <button data-tab="fortune"><b>🎡</b><span>Фортуна</span></button>
+  <button data-tab="online"><b>🌐</b><span>Онлайн</span></button>
+  <button data-tab="ach"><b>🏆</b><span>Награды</span></button>
+</nav>
+<div id="toast"></div>
+<div id="drop"></div>
+<canvas id="fx2"></canvas>
+
+<script>
+// ===== Данные =====
+const PEPE = [
+  ["Обычная Пепе",2],["Пепе в очках",4],["Пепе в кепке",7],["Пепе в наушниках",12],
+  ["Пепе-пират",20],["Пепе-ковбой",32],["Пепе в короне",50],["Пепе-маг",80],
+  ["Пепе-ниндзя",125],["Золотая Пепе",190],["Пепе-ангел",290],["Пепе-демон",440],
+  ["Ледяная Пепе",650],["Огненная Пепе",950],["Космическая Пепе",1400],["Радужная Пепе",2200]
+].map(([name, price]) => ({name, price}));
+const NP = PEPE.length;   // первые 16 предметов — Пепе, дальше 100 NFT
+"🍬 Леденец|🍪 Печенье|🍭 Лол-поп|🧁 Капкейк|🍦 Мороженое|🍜 Рамен|🎈 Шарик|🕯️ Свеча|🧦 Носок|🧤 Варежки|🎀 Бантик|🍩 Пончик|🥧 Пирог|🍰 Торт|🍷 Глинтвейн|🎅 Шапка Санты|🍎 Яблоко|🍓 Ягодная коробка|📅 Календарь|📒 Блокнот|🎃 Тыква|🕸️ Паутина|🧙 Шляпа ведьмы|🐍 Змейка|🐱 Испуганный кот|🐰 Кролик|🥚 Пасхальное яйцо|🧹 Метла|🗡️ Световой меч|🔮 Хрустальный шар|🧿 Сглаз|🍀 Клевер|⭐ Звезда|🌙 Лунный кулон|🧸 Мишка|🎩 Цилиндр|🎁 Подарок|💌 Валентинка|🎧 Наушники|📻 Проигрыватель|🎮 Тамагочи|🎲 Кубик|🧪 Зелье|🏺 Ваза|🪔 Лампа Джинна|🧴 Духи|🔔 Колокольчик|🔥 Огонь|❄️ Снежный шар|☃️ Снеговик|🦴 Кость|💀 Череп|🪆 Матрёшка|🪬 Амулет|🧭 Компас|🕰️ Часы|🔭 Телескоп|🚬 Сигара|🏆 Кубок|🥇 Медаль|🎖️ Орден|🪙 Монета|📿 Чётки|🛡️ Щит|⚔️ Меч|🏹 Лук|🪄 Волшебная палочка|📜 Свиток|🗝️ Золотой ключ|🔱 Трезубец|🦄 Единорог|🐉 Дракон|🦅 Орёл|🐺 Волк|🦁 Лев|🚀 Ракета|🛸 НЛО|🌍 Глобус|🌋 Вулкан|⚡ Молния|🌈 Радуга|🪐 Планета|☄️ Комета|🎰 Слот-машина|🎻 Скрипка|🎭 Мини-Оскар|🏎️ Болид|⌚ Швейцарские часы|👜 Сумка|💍 Кольцо-печатка|💎 Бриллиант|🔷 Ион-камень|🌹 Вечная роза|🍑 Драгоценный персик|💝 Сердце-медальон|🌟 Осколок звезды|🏰 Замок|👑 Корона императора|🛰️ Спутник|🧢 Кепка Дурова"
+  .split("|").forEach((t, i) => { const [e, ...n] = t.split(" "); PEPE.push({name: n.join(" "), e, price: +(15 * Math.pow(1e8 / 15, i / 99)).toPrecision(2)}); });
+[["🎄","Хрустальная ёлка",3e6],["🦌","Олень Рудольф",6e6],["🛷","Сани Санты",1.2e7],["🥂","Новогоднее шампанское",2.5e7],["🎆","Салют века",5e7],["🎅","Золотой Дед Мороз",1.5e8]]
+  .forEach(([e, name, price]) => PEPE.push({name, e, price, ny: 1}));
+const RANK = PEPE.map((_, i) => i).sort((a, b) => PEPE[a].price - PEPE[b].price);
+const RAR = [[20,"#9aa0a6","Обычный"],[200,"#4c8dff","Необычный"],[3000,"#9b5cff","Редкий"],[6e4,"#ff4fd8","Эпический"],[2e6,"#ff4545","Легендарный"],[Infinity,"#ffd24a","Мифический"]];
+const rar = p => RAR.find(r => p < r[0]);
+const rc = p => rar(p)[1];
+const ab = n => n >= 1e15 ? +(n / 1e15).toPrecision(3) + "Qa" : n >= 1e12 ? +(n / 1e12).toPrecision(3) + "T" : n >= 1e9 ? +(n / 1e9).toPrecision(3) + "B" : n >= 1e6 ? +(n / 1e6).toPrecision(3) + "M" : n >= 1e3 ? +(n / 1e3).toPrecision(3) + "K" : n;
+const h2r = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const x = h2r(a), y = h2r(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+
+const TIER_AT = [0,25,60,110,180,270,380,520,700,950,1300,1800,2500,3500,5000,8000];
+const BUY_X = 2;
+const CASE_NAMES = ["Болотный","Кувшинковый","Камышовый","Дождливый","Ночной","Пиратский","Ковбойский","Королевский","Магический","Золотой","Небесный","Адский","Морозный","Огненный","Звёздный","Радужный","Кристальный","Мифический","Легендарный","Дуровский"].concat("Зимний Снежный Ёлочный Мандариновый Дедморозовский Снегурочкин Гирляндный Бенгальский Праздничный Рождественский Сказочный Лесной Горный Морской Подводный Пустынный Джунглевый Вулканический Грозовой Туманный Лунный Солнечный Рассветный Закатный Полярный Тропический Осенний Весенний Летний Ветреный Песчаный Каменный Железный Стальной Бронзовый Серебряный Платиновый Алмазный Рубиновый Изумрудный Сапфировый Янтарный Нефритовый Опаловый Жемчужный Коралловый Ракушечный Пещерный Руинный Храмовый Замковый Рыцарский Драконий Фениксовый Грифоний Единорожий Эльфийский Гномий Орочий Тролльский Призрачный Теневой Вампирский Ведьмин Шаманский Друидский Алхимический Механический Паровой Кибернетический Роботизированный Космический Галактический Туманностный Кометный Метеоритный Чёрнодырный Квантовый Плазменный Неоновый Голографический Пиксельный Аркадный Винтажный Роскошный Аристократический Султанский Императорский Фараонов Самурайский Викингский Пиратский-II Ковбойский-II Цирковой Карнавальный Фестивальный Юбилейный Чемпионский Абсолютный Бесконечный".split(" "));
+const CASES = CASE_NAMES.map((n, k) => {
+  const N = PEPE.length, c = Math.round(6 + k * (N - 7) / (CASE_NAMES.length - 1)), lo = 3 + (k * 7 % 6), hi = 6 + (k * 5 % 9), ex = 1.3 + (k % 4) * .15;
+  const ids = RANK.slice(Math.max(0, c - lo), c + hi), pc = PEPE[RANK[c]].price;
+  const w = ids.map(i => Math.pow(PEPE[i].price / pc, -ex)), sum = w.reduce((a, b) => a + b, 0);
+  const loot = ids.map((i, j) => ({i, p: w[j] / sum * 100}));
+  return {name: n + " кейс", loot, cost: Math.ceil(loot.reduce((a, l) => a + l.p / 100 * PEPE[l.i].price, 0) * 1.25)};
+});
+const CORDER = CASES.map((_, k) => k).sort((a, b) => CASES[a].cost - CASES[b].cost);
+const PICKS = ["Деревянная","Каменная","Медная","Бронзовая","Оловянная","Железная","Стальная","Серебряная","Золотая","Платиновая","Титановая","Кобальтовая","Никелевая","Хромовая","Вольфрамовая","Палладиевая","Иридиевая","Осмиевая","Мифриловая","Адамантовая","Обсидиановая","Янтарная","Нефритовая","Кварцевая","Топазовая","Аметистовая","Изумрудная","Сапфировая","Рубиновая","Алмазная","Лунная","Солнечная","Звёздная","Космическая","Плазменная","Квантовая","Антиматериевая","Галактическая","Вселенская","Бесконечная","Нейтронная","Пульсарная","Кварковая","Фотонная","Тахионная","Гравитационная","Магнитарная","Туманная","Кометная","Метеоритная","Астероидная","Корональная","Сверхновая","Тёмная","Эфирная","Хрональная","Рунная","Драконья","Фениксовая","Громовая","Штормовая","Лавовая","Ледниковая","Кристальная","Радужная","Призрачная","Теневая","Небесная","Божественная","Ангельская","Демоническая","Мифическая","Легендарная","Эпическая","Королевская","Императорская","Дуровская","Вечная","Запредельная","Абсолютная"].map((name, i) => ({
+  name, m: +(i < 40 ? 1.1 * Math.pow(1.13, i) : 130 * Math.pow(1.15, i - 39)).toPrecision(2), cost: +(60 * Math.pow(1.5, Math.min(i, 39)) * Math.pow(1.25, Math.max(0, i - 39))).toPrecision(2)
+}));
+"Орихалковая Селестиевая Бериллиевая Гелиевая Неоновая Криптоновая Ксеноновая Радиевая Урановая Плутониевая Эльфийская Гномья Орочья Титаническая Циклопическая Валькирийская Берсерковая Самурайская Викингская Рыцарская Пиратская Ковбойская Шаманская Друидская Жреческая Некромантская Алхимическая Роботическая Кибернетическая Голографическая Новогодняя Снежная Мандариновая Гирляндная Хлопушечная Дедморозовская Снегурочкина Бенгальская Праздничная Новогодне-золотая".split(" ").forEach(name => { const b = PICKS[PICKS.length - 1]; PICKS.push({name, m: +(b.m * 1.14).toPrecision(2), cost: +(b.cost * 1.22).toPrecision(2)}); });
+// Помощники: r — тапов в секунду, c — базовая цена
+const HELP = [
+  {n:"Головастик", e:"🥒", r:.2, c:50},{n:"Кувшинка-фабрика", e:"🪷", r:1, c:400},{n:"Жаба-фермер", e:"🧑‍🌾", r:5, c:3000},
+  {n:"Болотный маг", e:"🧙", r:25, c:20000},{n:"Лягушачий завод", e:"🏭", r:120, c:150000},{n:"Портал в болото", e:"🌀", r:600, c:1.2e6}
+];
+const helpCost = i => Math.ceil(HELP[i].c * Math.pow(1.17, S.auto[i]));
+// Достижения: id, название, описание, условие, награда
+const ACH = [
+  ["t1","Первые шаги","Натапай 100",()=>S.taps>=100,50],
+  ["t2","Тапер","Натапай 1 000",()=>S.taps>=1e3,200],
+  ["t3","Мастер тапа","Натапай 10 000",()=>S.taps>=1e4,1500],
+  ["t4","Легенда болота","Натапай 100 000",()=>S.taps>=1e5,12000],
+  ["col","Коллекционер","10 разных предметов в инвентаре",()=>S.inv.filter(n=>n>0).length>=10,400],
+  ["nft","NFT-охотник","Получи любой NFT",()=>S.inv.slice(NP).some(n=>n>0),500],
+  ["rich","Богач","Заработай 10 000 🪙 продажами",()=>S.earned>=1e4,1000],
+  ["rich2","Магнат","Заработай 1 000 000 🪙",()=>S.earned>=1e6,50000],
+  ["pick","Кирочник","Купи 5 кирок",()=>S.picks.length>=5,300],
+  ["help","Хозяин болота","Наймай 10 помощников",()=>S.auto.reduce((a,b)=>a+b,0)>=10,600],
+  ["crit","Критик","Сделай 50 критов",()=>S.crits>=50,300],
+  ["luck","Везунчик","5 побед в Фортуне",()=>S.wins>=5,500],
+  ["case","Кейсоман","Открой 10 кейсов",()=>S.cases>=10,800],
+  ["myth","Мифическая добыча","Получи Мифический предмет",()=>S.inv.some((n,i)=>n>0&&PEPE[i].price>=2e6),5000]
+];
+
+// ===== Рисование =====
+const G = ["#7ed957","#2e8b3a","#d9f2a8"];
+const LOOK = [[...G,""],[...G,"glasses"],[...G,"cap"],[...G,"phones"],[...G,"pirate"],[...G,"cowboy"],[...G,"crown"],["#8fe06a","#2e8b3a","#d9f2a8","wizard"],
+  ["#5fb85a","#1f5e2c","#bfe6a0","ninja"],["#ffe066","#c8860a","#fff3b0","goldcrown"],["#d4f5bf","#5aa05a","#f3fff0","angel"],["#ff7a6a","#a8201a","#ffd0b0","horns"],
+  ["#c4ecff","#4a9fd6","#f0fbff","ice"],["#ffb347","#d6381a","#ffe9a8","fire"],["#8a6bff","#2a1a7a","#c8b8ff","space"],[...G,"rainbow"]];
+const SP = `<path d="M10 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/><path d="M90 56l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fff"/>`;
+const ACC = {
+  glasses:`<rect x="15" y="29" width="31" height="20" rx="6" fill="#111"/><rect x="54" y="29" width="31" height="20" rx="6" fill="#111"/><rect x="45" y="35" width="10" height="4" fill="#111"/><path d="M20 33h10M59 33h10" stroke="#fff" stroke-width="2.5" opacity=".45" stroke-linecap="round"/>`,
+  cap:`<path d="M15 28Q50 -8 85 28Z" fill="#d62828"/><path d="M15 28Q30 4 50 2Q36 10 30 28Z" fill="#fff" opacity=".18"/><path d="M58 27h34q-2 7-32 5z" fill="#9b1c1c"/><circle cx="50" cy="9" r="3" fill="#fff"/>`,
+  phones:`<path d="M14 40Q50 -10 86 40" fill="none" stroke="#222" stroke-width="5"/><rect x="8" y="33" width="9" height="18" rx="4" fill="#e63946"/><rect x="83" y="33" width="9" height="18" rx="4" fill="#e63946"/>`,
+  pirate:`<path d="M16 30Q50 6 84 30L84 35Q50 14 16 35Z" fill="#c1121f"/><circle cx="40" cy="19" r="1.6" fill="#fff"/><circle cx="58" cy="17" r="1.6" fill="#fff"/><path d="M18 31L82 22" stroke="#111" stroke-width="2"/><circle cx="31" cy="38" r="10.5" fill="#111"/>`,
+  cowboy:`<ellipse cx="50" cy="27" rx="40" ry="7" fill="#7a4a1e"/><path d="M30 27Q31 4 50 6Q69 4 70 27Z" fill="#a0692f"/><rect x="30" y="20" width="40" height="5" fill="#4a2a0c"/>`,
+  crown:`<path d="M30 25L33 6L42 16L50 2L58 16L67 6L70 25Z" fill="#ffd54a" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="19" r="2.6" fill="#e63946"/><circle cx="38" cy="21" r="1.8" fill="#3a86ff"/><circle cx="62" cy="21" r="1.8" fill="#3a86ff"/>`,
+  wizard:`<ellipse cx="50" cy="27" rx="32" ry="5" fill="#4a2fb0"/><path d="M28 27L50 -10L72 27Z" fill="#5b3fd0"/><path d="M50 4l2 4 4 .6-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.6z" fill="#ffd54a"/>`,
+  ninja:`<rect x="12" y="27" width="76" height="22" rx="9" fill="#14213d"/><path d="M86 34l12-7-3 10 7 6-14-2z" fill="#14213d"/><rect x="20" y="34" width="22" height="9" rx="4.5" fill="#fff"/><rect x="58" y="34" width="22" height="9" rx="4.5" fill="#fff"/><circle cx="33" cy="38.5" r="3.4" fill="#111"/><circle cx="67" cy="38.5" r="3.4" fill="#111"/>`,
+  angel:`<ellipse cx="50" cy="9" rx="19" ry="5" fill="none" stroke="#ffe066" stroke-width="4"/><path d="M16 62Q-10 40 3 74Q9 82 20 76Z" fill="#fff" stroke="#bcd"/><path d="M84 62Q110 40 97 74Q91 82 80 76Z" fill="#fff" stroke="#bcd"/>`,
+  horns:`<path d="M22 27Q8 8 25 5Q23 16 35 24Z" fill="#3a0a0a"/><path d="M78 27Q92 8 75 5Q77 16 65 24Z" fill="#3a0a0a"/><path d="M17 28L42 36M83 28L58 36" stroke="#3a0a0a" stroke-width="3.5" stroke-linecap="round"/>`,
+  ice:`<g fill="#e8f8ff" stroke="#7cc6ee" stroke-width="1.5"><path d="M40 25L44 2L50 25Z"/><path d="M50 25L57 -2L62 25Z"/><path d="M32 27L34 9L40 27Z"/></g><circle cx="20" cy="50" r="2" fill="#fff"/><circle cx="82" cy="70" r="2" fill="#fff"/>`,
+  fire:`<path d="M28 27Q22 12 36 2Q34 14 43 18Q42 6 51 -4Q54 10 62 12Q66 8 72 27Z" fill="#ffb703"/><path d="M38 27Q36 16 44 12Q46 20 52 18Q56 22 62 27Z" fill="#e63900"/>`,
+  space:`<circle cx="50" cy="52" r="47" fill="#9fd8ff" opacity=".16" stroke="#cfe9ff" stroke-width="3"/><circle cx="14" cy="22" r="1.5" fill="#fff"/><circle cx="86" cy="30" r="1.5" fill="#fff"/><circle cx="76" cy="74" r="1.2" fill="#fff"/>`
+};
+ACC.goldcrown = ACC.rainbow = ACC.crown + SP;
+
+// общие градиенты (лежат в невидимом, но отрисовываемом SVG)
+document.body.insertAdjacentHTML("afterbegin", `<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>${LOOK.map(([a, b, bel], t) =>
+  `<radialGradient id="gb${t}" cx=".38" cy=".25" r=".95"><stop offset="0" stop-color="${mix(a, "#ffffff", .5)}"/><stop offset=".5" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>` +
+  `<radialGradient id="gh${t}" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="${mix(bel, "#ffffff", .65)}"/><stop offset="1" stop-color="${bel}"/></radialGradient>`).join("")}
+  <radialGradient id="ge" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dbe5d2"/></radialGradient></defs></svg>`);
+
+function frogSVG(t){
+  const [a, b, bel, acc] = LOOK[t], d = mix(b, "#000000", .4);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <ellipse cx="50" cy="95" rx="34" ry="4.5" fill="#000" opacity=".3"/>
+  <g fill="url(#gb${t})" stroke="${d}" stroke-width="1.5" stroke-linejoin="round">
+    <circle cx="6" cy="88" r="4.2"/><circle cx="12" cy="93" r="4.2"/><circle cx="20" cy="94.5" r="4.2"/>
+    <circle cx="94" cy="88" r="4.2"/><circle cx="88" cy="93" r="4.2"/><circle cx="80" cy="94.5" r="4.2"/>
+    <ellipse cx="18" cy="82" rx="16" ry="10"/><ellipse cx="82" cy="82" rx="16" ry="10"/>
+    <ellipse cx="50" cy="66" rx="36" ry="27"/><circle cx="31" cy="38" r="15"/><circle cx="69" cy="38" r="15"/>
+  </g>
+  <ellipse cx="50" cy="73" rx="23" ry="16" fill="url(#gh${t})" opacity=".95"/>
+  <path d="M34 66Q50 74 66 66" fill="none" stroke="${d}" stroke-width="1" opacity=".15"/>
+  <g fill="${d}" opacity=".22"><circle cx="33" cy="55" r="3.2"/><circle cx="68" cy="56" r="2.8"/><circle cx="50" cy="48" r="2.4"/><circle cx="14" cy="80" r="2.6"/><circle cx="87" cy="79" r="2.2"/></g>
+  <ellipse cx="42" cy="50" rx="17" ry="5.5" fill="#fff" opacity=".2" transform="rotate(-8 42 50)"/>
+  <path d="M85 56Q89 68 79 82" stroke="#fff" stroke-width="2" opacity=".15" fill="none" stroke-linecap="round"/>
+  <g fill="${d}"><circle cx="47" cy="53" r="1.2"/><circle cx="53" cy="53" r="1.2"/></g>
+  <g fill="url(#ge)" stroke="${d}" stroke-width=".8"><circle cx="31" cy="38" r="10.5"/><circle cx="69" cy="38" r="10.5"/></g>
+  <g fill="#161616"><circle cx="33" cy="39" r="5.8"/><circle cx="67" cy="39" r="5.8"/></g>
+  <g fill="#fff"><circle cx="35.4" cy="36.6" r="2.2"/><circle cx="69.4" cy="36.6" r="2.2"/><circle cx="31.5" cy="41.5" r="1"/><circle cx="65.5" cy="41.5" r="1"/></g>
+  <circle cx="22" cy="63" r="5" fill="#ff8fa3" opacity=".45"/><circle cx="78" cy="63" r="5" fill="#ff8fa3" opacity=".45"/>
+  <path d="M26 64Q50 84 74 64" fill="none" stroke="#2a1a14" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 66Q50 80 70 66" fill="none" stroke="#fff" stroke-width="1" opacity=".18" stroke-linecap="round"/>${ACC[acc] || ""}</svg>`;
+}
+const emo = e => `<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="68" font-size="52" text-anchor="middle" style="filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))">${e}</text></svg>`;
+const tile = (inner, c, hi) => `<div class="tile${hi ? " hi" : ""}" style="--c:${c}">${inner}</div>`;
+function icon(i){
+  const p = PEPE[i].price;
+  return tile(i < NP ? `<div class="fr">${frogSVG(i)}</div>` : emo(PEPE[i].e), PEPE[i].ny ? "#35e0a1" : rc(p), p >= 3000);
+}
+function pickIcon(i){
+  const col = `hsl(${(i * 29) % 360} 75% 60%)`;
+  return tile(`<svg viewBox="0 0 100 100"><path d="M24 82L66 36" stroke="#a0692f" stroke-width="9" stroke-linecap="round"/><path d="M22 34Q52 6 90 40Q70 30 60 38L50 46Q42 24 22 34Z" fill="${col}" stroke="rgba(0,0,0,.4)" stroke-width="2.5" stroke-linejoin="round"/></svg>`, col, i > 50);
+}
+
+// ===== Состояние =====
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString("ru-RU");
+const fresh = () => ({taps:0, coins:0, inv:Array(PEPE.length).fill(0), picks:[], claimed:[], auto:Array(HELP.length).fill(0), ach:[], earned:0, crits:0, cases:0, wins:0, streak:0, day:"", mute:false, acc:0, ts:0, nick:"", settled:[]});
+let S = fresh();
+try {
+  const raw = localStorage.getItem("pepe-save2");
+  if (raw) S = Object.assign(S, JSON.parse(raw));
+  else S.taps = parseInt(localStorage.getItem("pepe-count") || "0", 10) || 0;
+} catch (e) {}
+const LOAD_TS = S.ts || 0;
+while (S.inv.length < PEPE.length) S.inv.push(0);
+while (S.auto.length < HELP.length) S.auto.push(0);
+const save = () => { S.ts = Date.now(); try { localStorage.setItem("pepe-save2", JSON.stringify(S)); } catch (e) {} };
+const tierOf = n => TIER_AT.reduce((a, t, i) => n >= t ? i : a, 0);
+const mult = () => S.picks.reduce((a, i) => Math.max(a, PICKS[i].m), 1);
+const rate = () => S.auto.reduce((a, n, i) => a + n * HELP[i].r, 0);
+const pickName = () => { let b = -1; S.picks.forEach(i => { if (b < 0 || PICKS[i].m > PICKS[b].m) b = i; }); return b < 0 ? "Руки" : PICKS[b].name; };
+
+// ===== Звук =====
+let AC;
+function audioInit(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); }
+function tone(f, d = .1, type = "sine", v = .06, when = 0, slide = 0){
+  if (S.mute || !AC) return;
+  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  tap: c => tone(300 + Math.min(c, 40) * 9, .08, "triangle", .06, 0, 1.4),
+  crit: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, "square", .04, i * .05)),
+  up: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .2, "triangle", .07, i * .08)),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, "triangle", .07, i * .09)),
+  lose: () => tone(300, .4, "sawtooth", .05, 0, .45),
+  coin: () => { tone(880, .08, "square", .035); tone(1320, .12, "square", .035, .07); },
+  open: () => tone(180, .9, "sawtooth", .03, 0, 4)
+};
+
+// ===== Фон и частицы =====
+const cv = $("fx"), cx = cv.getContext("2d"), cv2 = $("fx2"), cx2 = cv2.getContext("2d");
+let W = 0, H = 0;
+function resize(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  [[cv, cx], [cv2, cx2]].forEach(([c, x]) => { c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); });
+}
+addEventListener("resize", resize); resize();
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const flies = Array.from({length: reduce ? 0 : 38}, () => ({x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2 + 1, s: Math.random() * .35 + .1, ph: Math.random() * 6.28}));
+let P = [], curTier = -1;
+function burst(x, y, col, n, spd = 5){
+  const c = h2r(col);
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * 6.283, v = (Math.random() * .7 + .3) * spd;
+    P.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, l: 1, d: .015 + Math.random() * .02, r: Math.random() * 3 + 1.5, c});
+  }
+  if (P.length > 450) P.splice(0, P.length - 450);
+}
+function loop(t){
+  requestAnimationFrame(loop);
+  if (document.hidden) return;
+  cx.clearRect(0, 0, W, H); cx2.clearRect(0, 0, W, H);
+  cx.globalCompositeOperation = "lighter"; cx2.globalCompositeOperation = "lighter";
+  const tc = h2r(LOOK[Math.max(curTier, 0)][0]);
+  for (const f of flies){
+    f.y -= f.s; f.x += Math.sin(t / 1500 + f.ph) * .3;
+    if (f.y < -10){ f.y = H + 10; f.x = Math.random() * W; }
+    const a = .25 + .25 * Math.sin(t / 700 + f.ph);
+    cx.fillStyle = `rgba(${tc},${a * .3})`; cx.beginPath(); cx.arc(f.x, f.y, f.r * 4, 0, 6.283); cx.fill();
+    cx.fillStyle = `rgba(255,255,255,${a})`; cx.beginPath(); cx.arc(f.x, f.y, f.r * .8, 0, 6.283); cx.fill();
+  }
+  for (const p of P){
+    p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .985; p.l -= p.d;
+    if (p.l <= 0) continue;
+    cx2.fillStyle = `rgba(${p.c},${p.l * .35})`; cx2.beginPath(); cx2.arc(p.x, p.y, p.r * p.l * 2.4, 0, 6.283); cx2.fill();
+    cx2.fillStyle = `rgba(255,255,255,${p.l})`; cx2.beginPath(); cx2.arc(p.x, p.y, p.r * p.l, 0, 6.283); cx2.fill();
+  }
+  P = P.filter(p => p.l > 0);
+}
+requestAnimationFrame(loop);
+
+// ===== Интерфейс =====
+let tab = "tap", toastTimer, combo = 0, lastTap = 0, showAll = false, showCases = false;
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 2000); }
+function retrig(el, c){ el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+function setTier(i){
+  if (i === curTier) return;
+  curTier = i;
+  $("bigfrog").innerHTML = frogSVG(i);
+  $("bigfrog").classList.toggle("rainbow", i === NP - 1);
+  $("tname").textContent = PEPE[i].name;
+  document.documentElement.style.setProperty("--t", LOOK[i][0]);
+}
+function hud(){
+  const i = tierOf(S.taps), nx = TIER_AT[i + 1], r = rate();
+  $("count").textContent = fmt(S.taps);
+  $("sub").textContent = `🪙 ${fmt(S.coins)} · ${pickName()} ×${mult()}` + (r ? ` · ⚙ ${ab(+r.toFixed(1))}/с` : "");
+  $("next").textContent = nx ? `До следующей Пепе: ${fmt(nx - S.taps)}` : "Максимальная Пепе";
+  $("barf").style.width = (nx ? (S.taps - TIER_AT[i]) / (nx - TIER_AT[i]) * 100 : 100) + "%";
+  $("mute").textContent = S.mute ? "🔇" : "🔊";
+  setTier(i);
+}
+function checkAch(){
+  for (const a of ACH){
+    if (!S.ach.includes(a[0]) && a[3]()){ S.ach.push(a[0]); S.coins += a[4]; toast(`🏆 ${a[1]} · +${fmt(a[4])} 🪙`); sfx.coin(); }
+  }
+}
+function resetArmed(b){
+  if (b.dataset.armed) return true;
+  b.dataset.armed = 1; b.textContent = "Нажми ещё раз, чтобы сбросить";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "Сбросить прогресс"; }, 3000);
+  return false;
+}
+function panel(){
+  panel0();
+  if (tab !== "tap" && tab !== "online") $("panel").insertAdjacentHTML("beforeend", '<div class="row"><button class="btn ghost" data-act="reset">Сбросить прогресс</button></div>');
+}
+function panel0(){
+  const p = $("panel");
+  p.classList.toggle("on", tab !== "tap");
+  $("stage").style.display = tab === "tap" ? "flex" : "none";
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  if (tab === "online") onlinePanel(p);
+  else if (tab === "fortune") fortunePanel(p);
+  else if (tab === "inv"){
+    const total = S.inv.reduce((a, n, i) => a + n * PEPE[i].price, 0);
+    const rows = RANK.slice().reverse().map(i => { if (!S.inv[i]) return ""; const x = PEPE[i], r = rar(x.price);
+      return `<div class="row"><div class="ic">${icon(i)}</div><div class="grow"><b>${x.name}</b><div class="dim"><span style="color:${r[1]}">${r[2]}</span> · ×${fmt(S.inv[i])} · ${fmt(x.price)} 🪙</div></div><button class="btn ghost" data-act="sell1" data-i="${i}">Продать</button><button class="btn" data-act="sellAll" data-i="${i}">Все</button></div>`; }).join("");
+    p.innerHTML = rows
+      ? `<h3>Стоимость всех Пепе: ${fmt(total)} 🪙</h3>${rows}<div class="row"><div class="grow"></div><button class="btn" data-act="sellEverything">Продать всё за ${fmt(total)} 🪙</button></div>`
+      : `<div class="empty">Пока пусто. Тапай по экрану, чтобы набрать Пепе.</div>`;
+  } else if (tab === "shop"){
+    const helpers = HELP.map((h, i) => `<div class="row"><div class="ic">${tile(emo(h.e), "#7ed957")}</div><div class="grow"><b>${h.n}</b><div class="dim">+${h.r} тап/с · у тебя ${S.auto[i]}</div></div><button class="btn" data-act="help" data-i="${i}" ${S.coins < helpCost(i) ? "disabled" : ""}>${ab(helpCost(i))} 🪙</button></div>`).join("");
+    const aff = CORDER.filter(k => CASES[k].cost <= S.coins).length, from = showCases ? 0 : Math.max(0, aff - 5), to = showCases ? 999 : aff + 4;
+    const cases = `<div class="row"><div class="grow dim">Кейсов: ${CASES.length}</div><button class="btn ghost" data-act="allcases">${showCases ? "Свернуть" : "Показать все"}</button></div>` + CORDER.slice(from, to).map(k => { const c = CASES[k]; const top = c.loot[c.loot.length - 1].i; return `<div class="row"><div class="ic">${icon(top)}</div><div class="grow"><b>${c.name}</b><div class="dim">${c.loot.length} предметов, до ${ab(PEPE[top].price)} 🪙</div></div><button class="btn ghost" data-act="info" data-c="${k}">Состав</button><button class="btn" data-act="case" data-c="${k}" ${S.coins < c.cost ? "disabled" : ""}>${ab(c.cost)} 🪙</button></div>`; }).join("");
+    const picks = `<div class="row"><div class="grow dim">Куплено ${S.picks.length} из ${PICKS.length}</div><button class="btn ghost" data-act="allpicks">${showAll ? "Свернуть" : "Показать все"}</button></div>` + PICKS.map((x, i) => i).filter(i => !S.picks.includes(i)).slice(0, showAll ? 99 : 6).map(i => { const x = PICKS[i]; return `<div class="row"><div class="ic">${pickIcon(i)}</div><div class="grow"><b>${x.name} кирка</b><div class="dim">×${x.m} Пепе за тап</div></div><button class="btn" data-act="pick" data-p="${i}" ${S.coins < x.cost ? "disabled" : ""}>${ab(x.cost)} 🪙</button></div>`; }).join("");
+    const pepes = PEPE.slice(0, NP).map((x, i) => `<div class="row"><div class="ic">${icon(i)}</div><div class="grow"><b>${x.name}</b></div><button class="btn" data-act="buy" data-i="${i}" ${S.coins < x.price * BUY_X ? "disabled" : ""}>${fmt(x.price * BUY_X)} 🪙</button></div>`).join("");
+    p.innerHTML = `<h3>Помощники</h3>${helpers}<h3>Кейсы с Пепе</h3>${cases}<h3>Кирки</h3>${picks}<h3>Купить Пепе</h3>${pepes}`;
+  } else if (tab === "ach"){
+    const st = [["Тапов", fmt(S.taps)], ["Заработано 🪙", fmt(S.earned)], ["Критов", fmt(S.crits)], ["Кейсов", fmt(S.cases)], ["Побед в Фортуне", fmt(S.wins)], ["Серия дней", S.streak]];
+    p.innerHTML = `<h3>Статистика</h3><div class="stats">${st.map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("")}</div><h3>Достижения · ${S.ach.length}/${ACH.length}</h3>` +
+      ACH.map(a => { const d = S.ach.includes(a[0]); return `<div class="row${d ? "" : " lock"}"><div class="ic">${tile(emo(d ? "🏆" : "🔒"), d ? "#ffd24a" : "#666", d)}</div><div class="grow"><b>${a[1]}</b><div class="dim">${a[2]}</div></div><span class="dim">${d ? "✓" : "+" + ab(a[4]) + " 🪙"}</span></div>`; }).join("");
+  }
+}
+function refresh(){ checkAch(); hud(); if (tab !== "tap") panel(); save(); }
+
+// ===== Тап =====
+function spawn(x, y, tier, i){
+  const el = document.createElement("div");
+  el.className = "frog" + (tier === NP - 1 ? " rainbow" : "");
+  el.style.left = (x + (i ? (Math.random() * 90 - 45) : 0)) + "px";
+  el.style.top = (y + (i ? (Math.random() * 60 - 30) : 0)) + "px";
+  el.style.setProperty("--r", (Math.random() * 40 - 20) + "deg");
+  el.innerHTML = frogSVG(tier);
+  el.addEventListener("animationend", e => { if (e.animationName === "pop") el.remove(); });
+  document.body.appendChild(el);
+}
+function floater(x, y, text, crit){
+  const el = document.createElement("div");
+  el.className = "fl" + (crit ? " crit" : "");
+  el.textContent = text; el.style.left = x + "px"; el.style.top = y + "px";
+  el.addEventListener("animationend", () => el.remove());
+  document.body.appendChild(el);
+}
+document.addEventListener("pointerdown", e => {
+  audioInit();
+  if (tab !== "tap" || e.target.closest("#tabs, #drop, #mute")) return;
+  const now = performance.now();
+  combo = now - lastTap < 700 ? combo + 1 : 1; lastTap = now;
+  const m = mult();
+  let n = Math.floor(m) + (Math.random() < m % 1 ? 1 : 0) + Math.min(3, Math.floor(combo / 25));
+  const crit = Math.random() < .05;
+  if (crit){ n *= 5; S.crits++; }
+  const tier = tierOf(S.taps), col = LOOK[tier][0];
+  S.taps += n; S.inv[tier] += n;
+  $("hint").style.opacity = 0;
+  retrig($("fwrap"), "hit"); retrig($("count"), "bump");
+  for (let i = 0; i < Math.min(n, crit ? 6 : 3); i++) spawn(e.clientX, e.clientY, tier, i);
+  floater(e.clientX, e.clientY - 30, (crit ? "КРИТ! +" : "+") + fmt(n), crit);
+  burst(e.clientX, e.clientY, crit ? "#ffd24a" : col, crit ? 40 : 9, crit ? 8 : 5);
+  if (crit){ retrig($("stage"), "shake"); sfx.crit(); } else sfx.tap(combo);
+  if (!S.mute && navigator.vibrate) navigator.vibrate(crit ? 25 : 6);
+  const nt = tierOf(S.taps);
+  if (nt > tier){ toast("Новая Пепе: " + PEPE[nt].name); sfx.up(); burst(W / 2, H * .4, LOOK[nt][0], 90, 9); }
+  refresh();
+});
+// помощники и комбо
+setInterval(() => {
+  if (combo && performance.now() - lastTap > 800) combo = 0;
+  $("combo").textContent = combo >= 5 ? `КОМБО ×${combo}` : "";
+  const r = rate();
+  if (r){
+    S.acc = (S.acc || 0) + r * .25;
+    const w = Math.floor(S.acc);
+    if (w > 0){
+      S.acc -= w;
+      const tr = tierOf(S.taps); S.taps += w; S.inv[tr] += w;
+      const nt = tierOf(S.taps);
+      if (nt > tr){ toast("Новая Пепе: " + PEPE[nt].name); sfx.up(); }
+      checkAch(); hud();
+    }
+  }
+}, 250);
+setInterval(save, 5000);
+addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+
+// ===== Фортуна =====
+let F = {mine:null, want:null}, fres = "", spinning = false, needle = 0;
+const chanceOf = (m, w) => Math.min(95, +(PEPE[m].price / PEPE[w].price * 90).toPrecision(3));
+const pct = c => c >= 10 ? Math.round(c) : c >= 0.01 ? +c.toFixed(2) : "<0.01";
+function pickBtn(act, i, sel, count){
+  return `<button class="pick${sel ? " sel" : ""}" data-act="${act}" data-i="${i}" aria-label="${PEPE[i].name}"><div class="ic">${icon(i)}</div><span>${count === undefined ? ab(PEPE[i].price) + " 🪙" : "×" + count}</span></button>`;
+}
+function fortunePanel(p){
+  const sv = [...p.querySelectorAll(".plist")].map(e => e.scrollTop), owned = RANK.filter(i => S.inv[i] > 0).reverse();
+  if (F.mine === null || S.inv[F.mine] < 1) F.mine = owned.length ? owned[0] : null;
+  const r0 = F.mine === null ? 0 : RANK.indexOf(F.mine), wants = RANK.filter(i => i !== F.mine);
+  if (F.want === null || !wants.includes(F.want)) F.want = RANK[r0 + 1 < RANK.length ? r0 + 1 : Math.max(0, r0 - 1)];
+  const ok = F.mine !== null && F.want !== F.mine;
+  const c = ok ? chanceOf(F.mine, F.want) : 0, C = 2 * Math.PI * 40;
+  const ticks = Array.from({length: 36}, (_, k) => `<line x1="100" y1="12" x2="100" y2="${k % 3 ? 16 : 20}" stroke="#fff" stroke-opacity=".5" stroke-width="2" transform="rotate(${k * 10} 100 100)"/>`).join("");
+  p.innerHTML = `<svg viewBox="0 0 200 200" style="display:block;width:min(290px,78vw);margin:14px auto;filter:drop-shadow(0 0 22px ${ok ? "rgba(46,204,113,.35)" : "rgba(255,255,255,.1)"})" aria-hidden="true">
+    <defs><radialGradient id="wgr"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#111"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="94" fill="url(#wgr)" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>${ticks}
+    <circle cx="100" cy="100" r="80" fill="${ok ? "#e74c3c" : "#333"}"/>
+    <circle cx="100" cy="100" r="40" fill="none" stroke="#2ecc71" stroke-width="80" stroke-dasharray="${C * c / 100} ${C}" transform="rotate(-90 100 100)"/>
+    <circle cx="100" cy="100" r="80" fill="none" stroke="#fff" stroke-width="4"/>
+    <g id="needle" style="transform:rotate(${needle}deg);transform-origin:100px 100px"><line x1="100" y1="100" x2="100" y2="22" stroke="#000" stroke-opacity=".4" stroke-width="7" stroke-linecap="round"/><line x1="100" y1="100" x2="100" y2="22" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M100 14l-7 14h14z" fill="#fff"/></g>
+    <circle cx="100" cy="100" r="10" fill="#fff"/><circle cx="100" cy="100" r="4" fill="#111"/></svg>
+    <div class="chance">${ok ? "Шанс " + pct(c) + "%" : "Выбери разные Пепе"}</div>
+    <div class="fres" id="fres">${fres}</div>
+    <div style="text-align:center"><button class="btn" data-act="spin" ${ok ? "" : "disabled"}>Крутить</button></div>
+    <h3>Отдаю</h3><div class="picks plist">${owned.length ? owned.map(i => pickBtn("pickMine", i, i === F.mine, S.inv[i])).join("") : '<span class="dim">Пока нет Пепе. Потапай!</span>'}</div>
+    <h3>Хочу получить · всего ${wants.length}</h3><div class="picks plist">${wants.map(i => pickBtn("pickWant", i, i === F.want)).join("")}</div>`;
+  p.querySelectorAll(".plist").forEach((e, k) => { e.scrollTop = sv[k] || 0; });
+}
+function spin(){
+  if (spinning || F.mine === null || F.want === null || F.mine === F.want || S.inv[F.mine] < 1) return;
+  const from = F.mine, to = F.want, c = chanceOf(from, to), win = Math.random() * 100 < c, sector = c * 3.6;
+  const a = win ? sector * (0.1 + Math.random() * 0.8) : sector + (360 - sector) * (0.05 + Math.random() * 0.9);
+  S.inv[from]--; if (win){ S.inv[to]++; S.wins++; } save();
+  spinning = true; fres = ""; $("fres").textContent = "";
+  needle = Math.ceil(needle / 360) * 360 + 360 * 4 + a;
+  const n = $("needle");
+  n.style.transition = "transform 3.6s cubic-bezier(.12,.6,.1,1)";
+  n.style.transform = `rotate(${needle}deg)`;
+  setTimeout(() => {
+    spinning = false;
+    fres = win ? `<b style="color:#2ecc71">Успех! Получена ${PEPE[to].name}</b>` : `<b style="color:#e74c3c">Не повезло. ${PEPE[from].name} сгорела</b>`;
+    if (win){ sfx.win(); burst(W / 2, H * .35, "#2ecc71", 80, 8); } else { sfx.lose(); burst(W / 2, H * .35, "#e74c3c", 30, 5); }
+    refresh();
+  }, 3700);
+}
+
+// ===== Кейсы, покупки, продажи =====
+function openCase(k){
+  const c = CASES[k]; if (S.coins < c.cost || spinning) return;
+  const pick = () => { let r = Math.random() * 100; for (const l of c.loot){ r -= l.p; if (r < 0) return l.i; } return c.loot[0].i; };
+  const win = pick(), cell = i => `<div class="cell" style="border-bottom:3px solid ${rc(PEPE[i].price)}"><div class="ic">${icon(i)}</div><small>${PEPE[i].name}</small></div>`;
+  S.coins -= c.cost; S.inv[win]++; S.cases++; save(); hud();
+  const d = $("drop");
+  d.innerHTML = `<div class="dim">${c.name}</div><div class="roll"><div class="strip" id="strip">${Array.from({length: 50}, (_, j) => cell(j === 42 ? win : pick())).join("")}</div><i class="mark"></i></div><div id="dres" class="dres"></div>`;
+  d.classList.add("on"); spinning = true; sfx.open();
+  const st = $("strip"), Wd = st.parentNode.clientWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => { st.style.transform = `translateX(${-(42 * 88 + 44 - Wd / 2 + (Math.random() * 50 - 25))}px)`; }));
+  setTimeout(() => {
+    spinning = false;
+    const pr = PEPE[win].price, r = rar(pr);
+    $("dres").innerHTML = `<div class="big" style="filter:drop-shadow(0 0 24px ${r[1]})">${icon(win)}</div><b>${PEPE[win].name}</b><div style="color:${r[1]};font-weight:700">${r[2]}</div><div class="dim">Стоит ${fmt(pr)} 🪙 (кейс стоил ${fmt(c.cost)})</div><div class="acts"><button class="btn ghost" data-act="keep">Оставить</button><button class="btn" data-act="sellDrop" data-i="${win}">Продать за ${fmt(pr)} 🪙</button></div>`;
+    burst(W / 2, H * .42, r[1], pr >= 3000 ? 130 : 45, 9);
+    if (pr >= c.cost) sfx.win(); else sfx.coin();
+    refresh();
+  }, 5300);
+}
+function showInfo(k){
+  const c = CASES[k], d = $("drop");
+  d.innerHTML = `<b>${c.name}</b><div class="dim">Цена ${fmt(c.cost)} 🪙</div><div class="loot">${c.loot.slice().reverse().map(l => { const r = rar(PEPE[l.i].price); return `<div class="row"><div class="ic">${icon(l.i)}</div><div class="grow">${PEPE[l.i].name}<div class="dim"><span style="color:${r[1]}">${r[2]}</span> · ${fmt(PEPE[l.i].price)} 🪙</div></div><b>${l.p < 1 ? l.p.toFixed(2) : l.p.toFixed(1)}%</b></div>`; }).join("")}</div><button class="btn" data-act="keep">Закрыть</button>`;
+  d.classList.add("on");
+}
+function sell(i, n, quiet){
+  n = Math.min(n, S.inv[i]); if (!n) return;
+  S.inv[i] -= n; const g = n * PEPE[i].price; S.coins += g; S.earned += g;
+  if (!quiet){ sfx.coin(); refresh(); }
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]");
+  if (t){ if (spinning) return; tab = t.dataset.tab; $("drop").classList.remove("on"); panel(); return; }
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const a = b.dataset.act, i = +b.dataset.i;
+  if (a === "mute"){ S.mute = !S.mute; hud(); save(); return; }
+  if (onlineClick(a, b, i)) return;
+  if (spinning) return;
+  if (a === "pickMine"){ F.mine = i; fres = ""; panel(); }
+  else if (a === "pickWant"){ F.want = i; fres = ""; panel(); }
+  else if (a === "spin") spin();
+  else if (a === "sell1") sell(i, 1);
+  else if (a === "sellAll") sell(i, S.inv[i]);
+  else if (a === "sellEverything"){ S.inv.forEach((n, j) => sell(j, n, true)); sfx.coin(); refresh(); }
+  else if (a === "buy"){ if (S.coins >= PEPE[i].price * BUY_X){ S.coins -= PEPE[i].price * BUY_X; S.inv[i]++; sfx.coin(); refresh(); } }
+  else if (a === "help"){ const c = helpCost(i); if (S.coins >= c){ S.coins -= c; S.auto[i]++; sfx.coin(); toast(HELP[i].n + " нанят"); refresh(); } }
+  else if (a === "case") openCase(+b.dataset.c);
+  else if (a === "info") showInfo(+b.dataset.c);
+  else if (a === "allcases"){ showCases = !showCases; panel(); }
+  else if (a === "allpicks"){ showAll = !showAll; panel(); }
+  else if (a === "pick"){ const p = +b.dataset.p; if (S.coins >= PICKS[p].cost && !S.picks.includes(p)){ S.coins -= PICKS[p].cost; S.picks.push(p); sfx.up(); toast(PICKS[p].name + " кирка куплена"); refresh(); } }
+  else if (a === "keep") $("drop").classList.remove("on");
+  else if (a === "sellDrop"){ $("drop").classList.remove("on"); sell(i, 1); }
+  else if (a === "reset" && resetArmed(b)){ S = Object.assign(fresh(), {mute: S.mute}); $("hint").style.opacity = 1; refresh(); }
+});
+
+
+// ===== Онлайн: рейтинг, рынок обменов, облачное сохранение =====
+const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ON = {ok:false, db:null, uid:null, room:null, seg:"market", online:1, players:[], tm:[], tmine:[], loaded:false, busy:false, off:{give:null, want:null, gq:1, wq:1, to:""}, nickDraft:null};
+const wealth = () => S.coins + S.inv.reduce((a, n, i) => a + n * PEPE[i].price, 0);
+const myName = () => S.nick || ("Игрок " + String(ON.uid || "").slice(0, 4));
+const vi = (x, m) => Number.isInteger(x) && x >= 0 && x < m;
+const vq = x => Number.isInteger(x) && x >= 1 && x <= 1e6;
+const validTrade = t => t && typeof t.by === "string" && vi(t.give, PEPE.length) && vi(t.want, PEPE.length) && t.give !== t.want && vq(t.giveQty) && vq(t.wantQty) && ["open", "taken"].includes(t.status);
+const allTrades = () => { const m = new Map(); [...ON.tm, ...ON.tmine].forEach(t => m.set(t.id, t)); return [...m.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0)); };
+function softPanel(){ const el = document.activeElement; if (tab === "online" && !(el && /INPUT|SELECT/.test(el.tagName))) panel(); }
+function fixLen(){ while (S.inv.length < PEPE.length) S.inv.push(0); while (S.auto.length < HELP.length) S.auto.push(0); }
+
+let lastProf = "", lastCloud = "";
+async function pushProfile(){
+  if (!ON.ok) return;
+  let best = 0; S.inv.forEach((n, i) => { if (n > 0 && PEPE[i].price > PEPE[best].price) best = i; });
+  const prof = {name: myName(), taps: S.taps, wealth: Math.round(wealth()), best, ts: Date.now()};
+  const key = [prof.name, prof.taps, prof.wealth, best].join("|");
+  if (key === lastProf) return; lastProf = key;
+  try { await ON.db.doc("players/" + ON.uid).set(prof); } catch (e) { lastProf = ""; }
+}
+async function pushCloud(){
+  if (!ON.ok) return;
+  const str = JSON.stringify(S, (k, v) => k === "ts" ? undefined : v);
+  if (str === lastCloud) return; lastCloud = str;
+  try { await ON.db.doc("data/users/" + ON.uid + "/save").set({ts: S.ts, s: S}); } catch (e) { lastCloud = ""; }
+}
+function settle(){
+  let n = 0;
+  for (const t of ON.tmine){
+    if (!validTrade(t) || t.by !== ON.uid || t.status !== "taken" || S.settled.includes(t.id)) continue;
+    S.inv[t.want] += t.wantQty; S.settled.push(t.id); if (S.settled.length > 200) S.settled.shift();
+    n++; save();
+    toast(`${t.takerName || "Игрок"}: обмен завершён · +${PEPE[t.want].name} ×${fmt(t.wantQty)}`); sfx.win();
+    ON.db.doc("trades/" + t.id).delete().catch(() => {});
+  }
+  if (n) refresh();
+}
+async function onlineInit(){
+  try {
+    if (typeof claude === "undefined") return;
+    const [db, user, room] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("room")]);
+    if (!db || !user) return;
+    const uid = await user.id(); if (!uid) return;
+    ON.db = db; ON.uid = uid; ON.room = room;
+    try {
+      const snap = await db.doc("data/users/" + uid + "/save").get();
+      const c = snap.exists && snap.data();
+      if (c && c.s && c.ts > LOAD_TS){ S = Object.assign(fresh(), c.s); fixLen(); hud(); toast("Прогресс загружен из облака"); }
+    } catch (e) {}
+    ON.ok = true;
+    refresh();
+    db.collection("players").orderBy("wealth", "desc").limit(50).onSnapshot(sn => { ON.players = sn.docs.map(d => ({id: d.id, ...d.data()})); softPanel(); }, () => {});
+    db.collection("trades").where("status", "==", "open").orderBy("ts", "desc").limit(150).onSnapshot(sn => { ON.tm = sn.docs.map(d => ({id: d.id, ...d.data()})); ON.loaded = true; softPanel(); }, () => { ON.loaded = true; });
+    db.collection("trades").where("by", "==", uid).limit(100).onSnapshot(sn => { ON.tmine = sn.docs.map(d => ({id: d.id, ...d.data()})); settle(); softPanel(); }, () => {});
+    if (room){
+      room.presence({n: myName()}).catch(() => {});
+      room.onPeers(ch => { ON.online = Math.max(1, ch.peers.length); softPanel(); }, () => {});
+    }
+    pushProfile(); pushCloud();
+    setInterval(() => { pushProfile(); pushCloud(); }, 15000);
+    addEventListener("pagehide", () => { pushCloud(); });
+  } catch (e) {}
+}
+
+async function makeOffer(){
+  const o = ON.off;
+  if (o.give == null || o.want == null || o.give === o.want) return toast("Выбери, что отдаёшь и что хочешь");
+  const gq = Math.floor(+o.gq), wq = Math.floor(+o.wq);
+  if (!vq(gq) || !vq(wq)) return toast("Количество от 1 до 1 000 000");
+  if (S.inv[o.give] < gq) return toast("Не хватает предметов");
+  if (ON.tmine.filter(t => t.status === "open").length >= 10) return toast("Не больше 10 офферов сразу");
+  S.inv[o.give] -= gq; save(); hud();
+  try {
+    await ON.db.collection("trades").add({by: ON.uid, byName: myName(), give: o.give, giveQty: gq, want: o.want, wantQty: wq, to: o.to || null, status: "open", ts: Date.now()});
+    toast("Оффер выложен на рынок"); sfx.coin(); ON.seg = "market";
+  } catch (e) { S.inv[o.give] += gq; toast("Не получилось выложить, предметы возвращены"); }
+  refresh();
+}
+async function takeOffer(id){
+  if (ON.busy) return; ON.busy = true;
+  try {
+    const ref = ON.db.doc("trades/" + id);
+    const l = await ref.acquire({holder: ON.uid, ttlMs: 4000});
+    if (!l.acquired) return toast("Оффер занят, попробуй ещё раз");
+    const snap = await ref.get(), d = snap.exists && {id, ...snap.data()};
+    if (!d || !validTrade(d) || d.status !== "open") return toast("Оффер уже недоступен");
+    if (d.by === ON.uid) return;
+    if (d.to && d.to !== ON.uid) return toast("Это личный оффер");
+    if (S.inv[d.want] < d.wantQty) return toast("Не хватает: " + PEPE[d.want].name);
+    await ref.update({status: "taken", takerId: ON.uid, takerName: myName()});
+    S.inv[d.want] -= d.wantQty; S.inv[d.give] += d.giveQty; save();
+    toast(`Обмен: +${PEPE[d.give].name} ×${fmt(d.giveQty)}`); sfx.win(); burst(W / 2, H * .4, rc(PEPE[d.give].price), 70, 8);
+    refresh();
+  } catch (e) { toast("Ошибка сети, попробуй ещё раз"); }
+  finally { ON.busy = false; }
+}
+async function cancelOffer(id){
+  if (ON.busy) return; ON.busy = true;
+  try {
+    const ref = ON.db.doc("trades/" + id);
+    const l = await ref.acquire({holder: ON.uid, ttlMs: 4000});
+    if (!l.acquired) return toast("Оффер занят, попробуй ещё раз");
+    const snap = await ref.get(), d = snap.exists && {id, ...snap.data()};
+    if (!d || !validTrade(d) || d.by !== ON.uid) return;
+    if (d.status !== "open") return toast("Оффер уже приняли");
+    await ref.delete();
+    S.inv[d.give] += d.giveQty; save(); toast("Оффер снят, предметы вернулись"); refresh();
+  } catch (e) { toast("Ошибка сети, попробуй ещё раз"); }
+  finally { ON.busy = false; }
+}
+function onlineClick(a, b, i){
+  if (a === "seg"){ ON.seg = b.dataset.s; panel(); return true; }
+  if (a === "tgive"){ ON.off.give = i; if (ON.off.want === i) ON.off.want = null; panel(); return true; }
+  if (a === "twant"){ ON.off.want = i; panel(); return true; }
+  if (a === "offer"){ makeOffer(); return true; }
+  if (a === "take"){ takeOffer(b.dataset.id); return true; }
+  if (a === "cancel"){ cancelOffer(b.dataset.id); return true; }
+  if (a === "nick"){ const v = ($("nick").value || "").trim().slice(0, 16); S.nick = v; ON.nickDraft = null; save(); lastProf = ""; pushProfile(); if (ON.room) ON.room.presence({n: myName()}).catch(() => {}); toast("Ник сохранён"); panel(); return true; }
+  return false;
+}
+document.addEventListener("input", e => {
+  const t = e.target, o = ON.off;
+  if (t.id === "tgq") o.gq = t.value; else if (t.id === "twq") o.wq = t.value; else if (t.id === "tto") o.to = t.value; else if (t.id === "nick") ON.nickDraft = t.value;
+});
+
+function onlinePanel(p){
+  const sv = [...p.querySelectorAll(".plist")].map(e => e.scrollTop);
+  if (!ON.ok){
+    p.innerHTML = `<div class="empty">Онлайн пока недоступен.<br><br>Откройте игру по ссылке на claude.ai и войдите в аккаунт. Для обменов нужен доступ «Участник» (Contributor).<br>Остальная игра работает без онлайна.</div>`; return;
+  }
+  const sg = (k, t) => `<button class="${ON.seg === k ? "on" : ""}" data-act="seg" data-s="${k}">${t}</button>`;
+  let h = `<div class="seg">${sg("market", "Рынок")}${sg("offer", "Выложить")}${sg("rating", "Рейтинг")}</div><div class="dim" style="text-align:center">Сейчас в игре: ${ON.online} · ты: ${esc(myName())}</div>`;
+  const ic = i => `<div class="ic">${icon(i)}</div>`;
+  if (ON.seg === "market"){
+    const list = allTrades().filter(t => validTrade(t) && t.status === "open" && (!t.to || t.to === ON.uid || t.by === ON.uid));
+    h += list.length ? list.map(t => {
+      const mine = t.by === ON.uid, can = S.inv[t.want] >= t.wantQty;
+      return `<div class="row"><div class="trade"><div class="tcol">${ic(t.give)}<span>×${ab(t.giveQty)}</span></div><b>⇄</b><div class="tcol">${ic(t.want)}<span>×${ab(t.wantQty)}</span></div></div><div class="grow"><b>${esc(t.byName || "Игрок")}${mine ? " (ты)" : ""}${t.to ? " · личный" : ""}</b><div class="dim">${esc(PEPE[t.give].name)} за ${esc(PEPE[t.want].name)}<br>≈ ${ab(PEPE[t.give].price * t.giveQty)} 🪙 за ${ab(PEPE[t.want].price * t.wantQty)} 🪙</div></div>${mine ? `<button class="btn ghost" data-act="cancel" data-id="${esc(t.id)}">Снять</button>` : `<button class="btn" data-act="take" data-id="${esc(t.id)}" ${can ? "" : "disabled"}>Обмен</button>`}</div>`;
+    }).join("") : `<div class="empty">${ON.loaded ? "Офферов пока нет. Выложи первый во вкладке «Выложить»." : "Загрузка…"}</div>`;
+  } else if (ON.seg === "offer"){
+    const o = ON.off, owned = RANK.filter(i => S.inv[i] > 0).reverse();
+    if (o.give != null && !(S.inv[o.give] > 0)) o.give = null;
+    if (o.give == null && owned.length) o.give = owned[0];
+    const others = ON.players.filter(x => x.id !== ON.uid);
+    h += `<h3>Отдаю</h3><div class="picks plist">${owned.length ? owned.map(i => pickBtn("tgive", i, i === o.give, S.inv[i])).join("") : '<span class="dim">Пока нечего отдавать</span>'}</div>
+      <h3>Хочу получить</h3><div class="picks plist">${RANK.filter(i => i !== o.give).map(i => pickBtn("twant", i, i === o.want)).join("")}</div>
+      <div class="row"><div class="grow">Отдаю, штук</div><input id="tgq" class="inp" type="number" min="1" inputmode="numeric" value="${esc(o.gq)}"></div>
+      <div class="row"><div class="grow">Хочу, штук</div><input id="twq" class="inp" type="number" min="1" inputmode="numeric" value="${esc(o.wq)}"></div>
+      <div class="row"><div class="grow">Кому</div><select id="tto" class="inp"><option value="">Всем</option>${others.map(x => `<option value="${esc(x.id)}" ${x.id === o.to ? "selected" : ""}>${esc(x.name || "Игрок")}</option>`).join("")}</select></div>
+      <div class="row"><div class="grow dim">${o.give != null && o.want != null ? `≈ ${ab(PEPE[o.give].price * (+o.gq || 0))} 🪙 за ${ab(PEPE[o.want].price * (+o.wq || 0))} 🪙` : "Выбери предметы"}<br>Предметы уходят в залог, пока оффер на рынке.</div><button class="btn" data-act="offer">Выложить</button></div>`;
+  } else {
+    const nick = ON.nickDraft != null ? ON.nickDraft : S.nick;
+    h += `<div class="row"><div class="grow">Твой ник</div><input id="nick" class="inp" maxlength="16" placeholder="${esc(myName())}" value="${esc(nick)}"><button class="btn" data-act="nick">ОК</button></div><h3>Богатейшие игроки</h3>`;
+    h += ON.players.length ? ON.players.map((x, k) => {
+      const me = x.id === ON.uid, best = vi(x.best, PEPE.length) ? x.best : 0;
+      return `<div class="row${me ? "" : ""}" ${me ? 'style="border-color:#fff"' : ""}><b style="width:34px;text-align:center">${k + 1}</b><div class="ic">${icon(best)}</div><div class="grow"><b>${esc(x.name || "Игрок")}${me ? " (ты)" : ""}</b><div class="dim">${fmt(+x.taps || 0)} тапов</div></div><b>${ab(Math.round(+x.wealth || 0))} 🪙</b></div>`;
+    }).join("") : `<div class="empty">Пока никого. Ты будешь первым.</div>`;
+  }
+  p.innerHTML = h;
+  p.querySelectorAll(".plist").forEach((e, k) => { e.scrollTop = sv[k] || 0; });
+}
+
+// ===== Запуск: помощники офлайн и ежедневный бонус =====
+let offMsg = "";
+(function(){
+  const r = rate();
+  if (r && S.ts){
+    const sec = Math.min((Date.now() - S.ts) / 1000, 7200);
+    const g = sec > 30 ? Math.floor(sec * r * .5) : 0;
+    if (g > 0){ const tr = tierOf(S.taps); S.taps += g; S.inv[tr] += g; offMsg = "Помощники натапали: +" + fmt(g); }
+  }
+})();
+function daily(){
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = ymd(new Date());
+  if (S.day === today) return;
+  S.streak = S.day === ymd(new Date(Date.now() - 864e5)) ? S.streak + 1 : 1;
+  S.day = today;
+  const bonus = 100 * Math.min(S.streak, 7) * (1 + tierOf(S.taps));
+  S.coins += bonus;
+  $("drop").innerHTML = `<div class="big">${tile(emo("🎁"), "#ffd24a", true)}</div><b>Ежедневный бонус</b><div class="dim">Серия: ${S.streak} дн. · +${fmt(bonus)} 🪙</div><button class="btn" data-act="keep">Забрать</button>`;
+  $("drop").classList.add("on");
+}
+if (S.taps > 0) $("hint").style.opacity = 0;
+daily();
+refresh();
+if (offMsg) toast(offMsg);
+onlineInit();
+</script>
+
+</body></html>
